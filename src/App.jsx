@@ -6,6 +6,7 @@ import HomeLayout from "./layouts/HomeLayout";
 import Home from "./pages/Home";
 import NewProject from "./pages/NewProject";
 import Project from "./pages/Project";
+import ProjectsPage from "./pages/MyProjects";
 
 
 export default function App() {
@@ -19,6 +20,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path = "/new-project" element={<NewProject/>}/>
         <Route path="/project" element={<Project/>}/>
+        <Route path="/myProjects" element={<ProjectsPage/>}/> 
       </Route>
 
     </Routes>

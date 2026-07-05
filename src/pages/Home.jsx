@@ -1,6 +1,6 @@
 
 
-import logo1 from "../assets/WhatsApp_Image_2026-02-14_at_6.55.42_PM-removebg-preview.png";
+
 import logo from "../assets/Frame 1000003024.png"
 import { ArrowRight, Sparkles, Search } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -55,16 +55,16 @@ const Home = () => {
 
             {/* ACTION BUTTONS */}
             <div className="flex gap-4 mt-10">
-                <button className="px-6 py-3 rounded-full border border-indigo-400 text-indigo-600 font-medium hover:bg-indigo-50 transition">
+                <Link to={'/myProjects'} className="px-6 py-3 rounded-full border border-indigo-400 text-indigo-600 font-medium hover:bg-indigo-50 transition">
                     Last Projects
-                </button>
+                </Link>
 
                 <Link to={'/new-project'}  className="flex items-center gap-2 px-6 py-3 rounded-full bg-linear-to-r from-blue-500 to-purple-600 text-white font-medium hover:scale-105 transition">
                     New Project <ArrowRight size={18} />
                 </Link >
             </div>
 
-            {/* FLOATING ICONS */}
+            {/* FLOATING ICONS */} 
 
 
         </section>

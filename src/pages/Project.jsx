@@ -1,10 +1,13 @@
+
 import Inputs from "../components/Inputs";
 import Sidebar from "../components/Sidebar";
 
-const ProjectLayout = ({ children }) => {
+
+const ProjectLayout = () => {
+  
   return (
     <div className="flex">
-      <Sidebar />
+      <Sidebar /> 
       <div className="flex-1 bg-gray-50 min-h-screen">
         <Inputs/>
       </div>

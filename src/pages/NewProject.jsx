@@ -2,18 +2,14 @@
 import { Pencil, Trash2, Plus, ArrowRight } from 'lucide-react';
 import logo from "../assets/Frame 1000003024.png"
 import { Link } from 'react-router-dom';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+import { SidebarContext } from '../Context/SidebarContext';
+import ChooseWay from '../components/ChooseWay';
 export default function NewProject() {
     const [open, setOpen] = useState(false)
     
 
-    const [columns, setColumns] = useState([
-        { id: 1, title: 'Emphasize', items: ['User Surveys', 'User Interview', 'Competitive Analysis'] },
-        { id: 2, title: 'Define', items: ['User Personas', 'Empathy Map', 'Affinity Map', 'User Journey Map'] },
-        { id: 3, title: 'Ideate', items: ['Information Architecture', 'Site Map', 'User Flow'] },
-        { id: 4, title: 'Prototype', items: ['Wireframe', 'Visual Design', 'Micro-Interactions', 'Interactive Prototype'] },
-        { id: 5, title: 'Test', items: ['Gather Feedback', 'Usability Testing'] },
-    ]);
+    const { columns, setColumns ,exist} = useContext(SidebarContext)
 
     const [value, setValue] = useState()
     const [selectedColumnId, setSelectedColumnId] = useState(null);
@@ -29,11 +25,33 @@ export default function NewProject() {
                     : col
             )
         );
-
         setValue("");
         setOpen(false);
     };
 
+    const handleDeleteColumn = (id) => {
+        setColumns((prev) =>
+            prev.filter((col) =>
+                col.id !== id))
+    }
+
+    const handleDeleteItem = (columnId, itemIndex) => {
+        setColumns((prev) => {
+            const updateColumns = prev.map((col) => {
+                // بنقارن بالـ ID عشان نضمن إننا في العمود الصح
+                if (col.id === columnId) {
+                    return {
+                        ...col,
+                        // بنفلتر المصفوفة بناءً على مكان العنصر (index)
+                        items: col.items.filter((_, index) => index !== itemIndex)
+                    };
+                }
+                // لو مش هو ده العمود، رجعه زي ما هو
+                return col;
+            });
+            return updateColumns.filter((col) => col.items.length > 0)
+        });
+    };
 
     return <>
         <nav className="flex items-center justify-between px-8 pt-5  " >
@@ -76,21 +94,23 @@ export default function NewProject() {
                 <p className="text-gray-500 text-sm">Define how your UX process will run. You can follow our structured AI-guided framework...</p>
             </div>
 
+            <ChooseWay  />
+
             {/* Kanban Board */}
-            <div className="flex gap-0 overflow-x-auto border border-gray-200 rounded-lg">
-                {columns.map((col) => (
+            {exist && <div className="flex gap-0 overflow-x-auto border border-gray-200 rounded-lg">
+                {columns.map((col, index) => (
                     <div key={col.id} className={`flex-1 min-w-62.5 border-r border-gray-200 last:border-r-0 flex flex-col`}>
                         {/* Column Header */}
                         <div className="p-4 flex items-center justify-between border-bottom">
                             <div className="flex items-center gap-3">
                                 <span className="flex items-center justify-center w-8 h-8 border-2 border-gray-200 rounded-full font-bold ">
-                                    {col.id}
+                                    {index + 1}
                                 </span>
                                 <span className="font-bold text-lg">{col.title}</span>
                             </div>
                             <div className="flex gap-2 text-gray-400">
                                 <Pencil size={16} className="cursor-pointer hover:text-gray-600" />
-                                <Trash2 size={16} className="cursor-pointer hover:text-red-500" />
+                                <Trash2 size={16} className="cursor-pointer hover:text-red-500" onClick={() => handleDeleteColumn(col.id)} />
                             </div>
                         </div>
 
@@ -99,7 +119,7 @@ export default function NewProject() {
                             {col.items.map((item, idx) => (
                                 <div key={idx} className="flex items-center justify-between bg-gray-50 border border-gray-200 px-4 py-2 rounded-full text-sm text-gray-700">
                                     {item}
-                                    <div className="w-4 h-px bg-gray-400"></div>
+                                    <button onClick={() => handleDeleteItem(col.id, idx)} className="w-5 h-px bg-gray-400 cursor-pointer "></button>
                                 </div>
                             ))}
                         </div>
@@ -117,7 +137,7 @@ export default function NewProject() {
                 <div className="w-12 flex items-start justify-center pt-4 border-l border-gray-200 bg-gray-50">
                     <Plus size={24} className="text-gray-400 cursor-pointer" onClick={() => setOpen(true)} />
                 </div>
-            </div>
+            </div>}
 
             {/* Footer Buttons */}
             <div className="mt-10 flex gap-4">
@@ -132,8 +152,10 @@ export default function NewProject() {
                 </Link>
             </div>
         </div>
-        {open && <div className=" flex items-center justify-center">
-            <div className='bg-white p-8 rounded-xl w-full max-w-md shadow-2xl inset-0 z-50 fixed'>
+        {open && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+
+            <div className="bg-white p-8 rounded-xl w-full max-w-md shadow-2xl">
+
                 <h1 className="font-semibold text-3xl mb-4">
                     Add Step
                 </h1>
@@ -142,8 +164,9 @@ export default function NewProject() {
                     type="text"
                     placeholder="Add Step..."
                     className="w-full border border-gray-300 rounded-lg px-4 py-2
-        focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    value={value} onChange={(e) => setValue(e.target.value)}
+      focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    value={value}
+                    onChange={(e) => setValue(e.target.value)}
                 />
 
                 <div className="flex justify-end gap-3 mt-6">
@@ -154,13 +177,17 @@ export default function NewProject() {
                         Cancel
                     </button>
 
-                    <button onClick={handleAddItem} className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
+                    <button
+                        onClick={handleAddItem}
+                        className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+                    >
                         Add
                     </button>
                 </div>
 
             </div>
         </div>
+
         }
 
 

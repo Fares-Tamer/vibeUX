@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { schema } from "../Schema/RegisterSchema";
+import { registerApi } from "../Services/AuthServices";
 
 const Register = () => {
     const [apiError, setApiError] = useState('')
@@ -17,7 +18,7 @@ const Register = () => {
             name: '',
             email: '',
             password: '',
-            rePassword: '',
+            password_confirmation: '',
         },
         resolver: zodResolver(schema),
         mode: 'onBlur'
@@ -26,11 +27,12 @@ const Register = () => {
 
 
 
-    const signUp = (userData) => {
+    const signUp = async(userData) => {
         setApiError(null)
         setIsLoading(true)
 
-        console.log(userData)
+        const response = await registerApi(userData) 
+        console.log(response)
 
         setTimeout(() => {
             setIsLoading(false)
@@ -172,12 +174,12 @@ const Register = () => {
                                     placeholder="••••••••"
                                     className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg
                   focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                                    {...register("rePassword")}
+                                    {...register("password_confirmation")}
                                 />
                             </div>
-                            {errors.rePassword && (
+                            {errors.password_confirmation && (
                                 <p className="text-red-500 text-sm mt-1">
-                                    {errors.rePassword.message}
+                                    {errors.password_confirmation.message}
                                 </p>
                             )} 
                         </div> 
